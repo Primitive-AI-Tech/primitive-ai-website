@@ -21,18 +21,22 @@ export function createTracker(id: string, target: Window, doc: Document) {
         // eslint-disable-next-line prefer-rest-params
         browser.dataLayer!.push(arguments);
       };
-      browser.gtag("js", new Date());
-      // Site defaults apply on the first tracked route. No visitor choice is stored.
+      // The tag can emit a page view with the raw URL as soon as it processes "js".
+      // Apply the defaults first so only our explicit, sanitized page view is sent.
       browser.gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
-      browser.gtag("config", id, { ...params, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+      const defaults = { ...params, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false };
+      browser.gtag("set", defaults);
+      browser.gtag("js", new Date());
+      browser.gtag("config", id, defaults);
       const script = doc.createElement("script");
       script.async = true;
       script.referrerPolicy = "origin";
       script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
       doc.head.appendChild(script);
       initialized = true;
+    } else {
+      browser.gtag?.("set", params);
     }
-    browser.gtag?.("set", params);
     browser.gtag?.("event", "page_view", { ...params, ...eventParameters(page, lang, "page_view"), send_to: id });
     previous = context.page_location;
   }

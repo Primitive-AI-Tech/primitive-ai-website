@@ -74,10 +74,14 @@ test("GA4 starts on the first page view, with advertising features disabled", ()
   assert.equal(scripts.length, 1);
   assert.equal(scripts[0].src, "https://www.googletagmanager.com/gtag/js?id=G-TEST123456");
   const commands = target.dataLayer.map(entry => Array.from(entry));
+  // Startup can send a page view before a destination-specific config takes effect.
+  assert.deepEqual(commands.map(([name]) => name), ["consent", "set", "js", "config", "event"]);
   assert.deepEqual(commands.find(([name]) => name === "consent"), ["consent", "default", {
     analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
   }]);
   const config = commands.find(([name]) => name === "config")?.[2] as Record<string, boolean>;
+  assert.deepEqual(commands[1][1], config);
+  assert.equal((commands[1][1] as Record<string, string>).page_location, "https://primitive-ai.com/privacy");
   assert.equal(config.allow_google_signals, false);
   assert.equal(config.allow_ad_personalization_signals, false);
   assert.equal(config.send_page_view, false);
