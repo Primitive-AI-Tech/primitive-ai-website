@@ -51,12 +51,19 @@ test("marketing resources share the existing language state and preserve sentenc
         "products.warehouse.countedQuantity": "Count",
         "invitation.headline": "The next advantage is how your organization works.",
         "policy.personal-data.title": "Information we handle",
+        "policy.analytics.title": "Website analytics",
+        "policy.analytics.googleData": "How Google uses data from partner sites",
       };
       for (const [message, fallback] of Object.entries(englishDefaults)) {
         const translation = copy(message, { keySeparator: false, nsSeparator: false, defaultValue: fallback });
         assert.equal(translation, dictionary[message], `${language} has a contextual translation for ${message}`);
         assert.notEqual(translation, fallback);
       }
+      for (const key of ["measurement", "data", "inquiries", "settings"]) {
+        assert.ok(dictionary[`policy.analytics.${key}`]?.trim(), `${language} is missing analytics copy for ${key}`);
+      }
+      assert.equal(dictionary["policy.analytics.choices"], undefined);
+      assert.equal(dictionary["analytics.settings"], undefined);
       assert.equal(dictionary["home.hero.headline"].match(/<em>[^<]+<\/em>/g)?.length, 2);
       const before = additions;
       await loadCopy(language);

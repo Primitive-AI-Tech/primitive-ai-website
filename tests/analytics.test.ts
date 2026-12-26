@@ -1,16 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { analyticsConfig, eventParameters, linkAction, safeReferrer, createSectionAccumulator, qualifies, crossedDepths, sections, type EventName, type Detail } from "../src/features/analytics/model.ts";
-import { createTracker, parsePreference } from "../src/features/analytics/tracker.ts";
+import { createTracker } from "../src/features/analytics/tracker.ts";
 
 test("production configuration is scoped to the company sites and validates the public ID", () => {
-  assert.equal(analyticsConfig(true, "primitive-ai.com", "G-TEST123456"), "G-TEST123456");
+  for (const host of ["primitive-ai.com", "www.primitive-ai.com", "prai.tech", "www.prai.tech"]) {
+    assert.equal(analyticsConfig(true, host, "G-TEST123456"), "G-TEST123456");
+  }
   assert.equal(analyticsConfig(false, "primitive-ai.com", "G-TEST123456"), undefined);
   assert.equal(analyticsConfig(true, "localhost", "G-TEST123456"), undefined);
   assert.equal(analyticsConfig(true, "primitive-ai.com.evil.test", "G-TEST123456"), undefined);
   assert.equal(analyticsConfig(true, "primitive-ai.com", "secret"), undefined);
-  assert.equal(parsePreference("granted"), "granted");
-  assert.equal(parsePreference("unknown"), "unset");
+  assert.equal(analyticsConfig(true, "primitive-ai.com", ""), undefined);
 });
 
 test("privacy-safe allowlisted destinations and understandable labels", () => {
@@ -58,23 +59,47 @@ test("tall mobile sections qualify and scroll thresholds are emitted once", () =
   assert.deepEqual(crossedDepths(999, 1000, seen), [90, 100]);
 });
 
-test("tag is opt-in, pageviews are deduplicated, route flush context and revocation are safe", () => {
+test("GA4 starts on the first page view, with advertising features disabled", () => {
+  const scripts: { src: string }[] = [];
+  const target = {
+    location: { origin: "https://primitive-ai.com" },
+    get localStorage() { assert.fail("analytics should not access saved preferences"); },
+    dataLayer: [] as ArrayLike<unknown>[],
+  };
+  const doc = { referrer: "", head: { appendChild: (element: { src: string }) => scripts.push(element) }, createElement: () => ({}) };
+  const tracker = createTracker("G-TEST123456", target as unknown as Window, doc as unknown as Document);
+  tracker.detail("home", "en", "section_view", { section: "intro" });
+  assert.equal(target.dataLayer.length, 0);
+  tracker.pageView("privacy", "vi");
+  assert.equal(scripts.length, 1);
+  assert.equal(scripts[0].src, "https://www.googletagmanager.com/gtag/js?id=G-TEST123456");
+  const commands = target.dataLayer.map(entry => Array.from(entry));
+  assert.deepEqual(commands.find(([name]) => name === "consent"), ["consent", "default", {
+    analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+  }]);
+  const config = commands.find(([name]) => name === "config")?.[2] as Record<string, boolean>;
+  assert.equal(config.allow_google_signals, false);
+  assert.equal(config.allow_ad_personalization_signals, false);
+  assert.equal(config.send_page_view, false);
+  assert.equal(commands.at(-1)?.[1], "page_view");
+});
+
+test("page views are deduplicated and a route flush retains the previous page context", () => {
   const scripts: unknown[] = [];
   const target = { location: { origin: "https://primitive-ai.com", hostname: "primitive-ai.com" }, dataLayer: [] as unknown[] };
   const doc = { referrer: "https://example.test/path?token=secret", cookie: "", head: { appendChild: (element: unknown) => scripts.push(element) }, createElement: () => ({}) };
   const tracker = createTracker("G-TEST123456", target as unknown as Window, doc as unknown as Document);
   const events = () => target.dataLayer.map(entry => Array.from(entry as ArrayLike<unknown>)).filter(command => command[0] === "event");
-  tracker.pageView("home", "en"); assert.equal(scripts.length, 0);
-  tracker.setPreference("granted");
   tracker.pageView("home", "en"); tracker.pageView("home", "vi");
   assert.equal(scripts.length, 1); assert.equal(events().length, 1);
   assert.equal((events()[0][2] as Record<string, string>).page_location, "https://primitive-ai.com/");
   tracker.pageView("products", "ja");
   tracker.detail("home", "en", "section_engagement", { section: "pricing", milliseconds: 1000 });
   assert.equal((events()[2][2] as Record<string, string>).page_location, "https://primitive-ai.com/");
-  tracker.setPreference("denied"); tracker.detail("home", "en", "section_click", { section: "pricing", action: "pricing" });
-  tracker.pageView("contact", "en"); assert.equal(events().length, 3);
-  tracker.setPreference("granted"); tracker.pageView("contact", "en");
+  tracker.leaveUnknownPage();
+  tracker.detail("products", "en", "section_click", { section: "applications" });
+  assert.equal(events().length, 3);
+  tracker.pageView("products", "en");
   assert.equal(events().length, 4); assert.equal(scripts.length, 1);
 });
 

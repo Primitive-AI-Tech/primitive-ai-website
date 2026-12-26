@@ -34,7 +34,7 @@ The header contains Home, Products, Services, About and Updates. Home sections a
 
 ## Analytics and deployment
 
-See [GA4 setup and reporting](docs/analytics.md) and [production deployment](docs/deployment.md).
+GA4 starts by default on the production domains. The footer links to the analytics section of the [Website Policy](https://primitive-ai.com/privacy#analytics). See [GA4 setup and reporting](docs/analytics.md) and [production deployment](docs/deployment.md).
 
 ## Contact delivery
 

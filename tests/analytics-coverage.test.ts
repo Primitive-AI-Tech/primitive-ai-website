@@ -75,6 +75,12 @@ test("every route and every product case renders all audited section markers and
       for (const location of locations) {
         const html = renderToStaticMarkup(createElement(StaticRouter, { location }, createElement(Layout, { children: createElement(Page) })));
         const actual = markerIds(html);
+        assert.ok(html.includes('href="/privacy#analytics"'), "footer should link to the analytics notice");
+        assert.doesNotMatch(html, /analytics-consent|analytics-settings/);
+        if (page.id === "privacy") {
+          assert.match(html, /Google Analytics 4 runs by default/);
+          assert.match(html, /policies.google.com\/technologies\/partner-sites/);
+        }
         assert.ok(html.includes('data-analytics-action="open-navigation"'), "mobile menu trigger missing");
         assert.ok(html.includes('data-analytics-action="open-language-menu"'), "language menu trigger missing");
         if (page.id === "home") assert.ok(html.includes('data-analytics-action="section:home:problem"'));
@@ -107,7 +113,6 @@ test("all inventoried visibility areas emit unique readable view and incremental
   const target = { location: { origin: "https://primitive-ai.com", hostname: "primitive-ai.com" }, dataLayer: [] as unknown[] };
   const doc = { referrer: "", cookie: "", head: { appendChild: () => {} }, createElement: () => ({}) };
   const tag = createTracker("G-TEST123456", target as unknown as Window, doc as unknown as Document);
-  tag.setPreference("granted");
   for (const page of pageRoutes) {
     tag.pageView(page.id, "en");
     for (const row of expected(page.id).filter(row => row.id !== "navigation")) {

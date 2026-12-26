@@ -2,7 +2,11 @@
 
 The [Primitive AI - GA4 property](https://analytics.google.com/analytics/web/#/a124514162p570270046/reports/intelligenthome) and Primitive AI Website stream were created on December 16, 2026. The public web measurement ID is `G-JK305P8FT3`, configured in `.env.production`. Vietnam Time (UTC+7), VND, and lead/engagement reporting were selected. Enhanced measurement is disabled in this new stream to avoid accidental collection and duplicate automatic history pageviews. No advertising links or API secrets were created.
 
-The tag only initializes in a production build on primitive-ai.com, www.primitive-ai.com, prai.tech, or www.prai.tech after affirmative analytics consent. The five-language consent UI and footer preference apply immediately and across tabs; withdrawal disables subsequent tracking and attempts to expire first-party GA cookies. Website Policy describes the optional measurement. Custom events use fixed page/section/action labels, never free-form inquiry fields, emails, phone numbers, query strings, or private link text. Sanitized page URLs may reduce campaign-parameter attribution.
+As of December 26, 2026, GA4 starts automatically on the first recognized page in production on primitive-ai.com, www.primitive-ai.com, prai.tech and www.prai.tech. Local previews, unknown pages and redirects do not initialize the tag. The website no longer asks for an analytics preference. The old `prai-analytics-preference-v1` value is ignored, including a saved denial. The footer links to the [analytics disclosure](https://primitive-ai.com/privacy#analytics) in all five languages.
+
+The tag enables analytics storage by default and disables advertising storage, advertising user data, Google signals and ad personalization. Custom events use fixed page, section and action labels. They omit inquiry contents, email addresses, phone numbers, URL query values and private link text. Sanitized page URLs may reduce campaign attribution.
+
+The disclosure describes the configuration and does not collect individual consent. Review applicable cookie requirements and [Google's user consent policy](https://www.google.com/about/company/user-consent-policy/) for the regions served.
 
 ## Events and reports
 
@@ -53,7 +57,11 @@ The following event-scoped dimensions and metric were registered and verified in
 
 Use Explorations with Website page and Website section, filtering Visitor activity to Section viewed (event count/users) or Time spent viewing section (incremental seconds). Use Clicked item for interactions; compare site languages or device types. Keep attempts, drafts and actual received inquiries separate.
 
-## Verification status
+## Verification
+
+On a production host, check that a fresh tab loads the configured tag once, without a prompt. Repeat with the legacy preference set to `denied`. Visit `/privacy#analytics` through the footer and check the translated disclosure and links. The policy page only sends a page view. On a marketing page, confirm section events and verify that inquiry text stays out of analytics.
+
+### Historical checks before the December 26 change
 
 December 16, 2026 re-audit: 27 website tests and 7 deployment-discovery tests passed, including actual React server-rendered markup for every canonical page and each of the seven application case states, independent inventory reconciliation, and mock Google tag transport for all 202 visibility areas. Typecheck, quiet lint and the production build passed. SSR is not a substitute for browser visibility/interaction checks; the SSR test server uses middleware without a WebSocket or live HTTP listener. Build reported an existing large-chunk warning; the rendered test reports an existing React fetchPriority warning. SSH preflight failed with Operation not permitted, with no production files changed. This was the state before the owner published.
 

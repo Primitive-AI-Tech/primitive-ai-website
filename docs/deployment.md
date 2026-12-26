@@ -1,6 +1,6 @@
 # Primitive AI production deployment
 
-The repository configures the application as PM2 `prai` running `npm run preview` (Vite preview port 4173). Production is https://primitive-ai.com/. The existing server and SSH identity are the same as the personal site, as confirmed by the owner. The local ignored deployment file uses that authorized existing connection. The owner’s Terminal reached SSH, but the original hard-coded PM2 name did not match the running server process. The revised read-only preflight discovers the actual online Vite preview process and listening port. The exact server directory and live proxy relationship remain unverified until the owner runs it.
+Production is https://primitive-ai.com/. The read-only preflight discovers the running Vite preview process and its listening port, then verifies that the server’s built entry matches both the local origin and the public HTTPS site. The December 26, 2026 preflight confirmed that match. Keep SSH settings in the ignored `.env.deploy.local` file.
 
 Run locally from this repository:
 

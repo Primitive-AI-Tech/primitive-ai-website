@@ -1,4 +1,3 @@
-import AnalyticsPreferences from "@/features/analytics/AnalyticsPreferences";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import { navigation } from "@/app/routes";
@@ -42,7 +41,7 @@ export default function Footer() {
         </p>
         <ul className="footer-meta" data-analytics-section="footer-links" role="list">
           <li><Link to="/privacy">{t("Website Policy")}</Link></li>
-          <li><AnalyticsPreferences /></li>
+          <li><Link to="/privacy#analytics">{t("policy.analytics.title", "Website analytics")}</Link></li>
           <li>
             <a href="https://www.linkedin.com/company/primitiveai" target="_blank" rel="noreferrer">
               LinkedIn <ArrowUpRight aria-hidden="true" />

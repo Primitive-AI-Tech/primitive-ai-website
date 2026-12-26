@@ -1,6 +1,6 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import i18n from "@/i18n";
-import { getPreference, subscribePreference, tracker } from "./tracker";
+import { tracker } from "./tracker";
 import { actions, createSectionAccumulator, crossedDepths, isTrackedPage, languageCode, linkAction, qualifies, sections, type Bounds, type Detail, type EventName, type TrackedPage } from "./model";
 
 export const sectionSelector = "main section[id], main [role=tabpanel][data-panel], main [data-analytics-section], .site-footer, .site-footer [data-analytics-section]";
@@ -31,7 +31,7 @@ function visibleSection(element: HTMLElement, styles: Map<HTMLElement, CSSStyleD
 let activePage: TrackedPage | undefined;
 function currentLanguage() { return languageCode(i18n.resolvedLanguage || i18n.language || "en"); }
 export function trackAction(name: EventName, data: Detail) {
-  if (!activePage || activePage === "privacy" || getPreference() !== "granted" || !tracker) return false;
+  if (!tracker || !activePage || activePage === "privacy") return false;
   if ((name === "contact_form_start" || name === "contact_submit_attempt" || name === "contact_email_draft" || name === "generate_lead") && activePage !== "contact") return false;
   tracker.detail(activePage, currentLanguage(), name, data);
   return true;
@@ -51,7 +51,7 @@ function installSections(page: TrackedPage) {
     const elapsed = now - last;
     last = now;
     const visible = new Set<string>();
-    if (document.visibilityState === "visible" && getPreference() === "granted") {
+    if (document.visibilityState === "visible") {
       const styles = new Map<HTMLElement, CSSStyleDeclaration>();
       for (const element of document.querySelectorAll<HTMLElement>(sectionSelector)) {
         const id = sectionFor(element);
@@ -61,12 +61,12 @@ function installSections(page: TrackedPage) {
     accumulator.sample(visible, elapsed);
   }
   function scroll() {
-    if (document.visibilityState !== "visible" || getPreference() !== "granted") return;
+    if (document.visibilityState !== "visible") return;
     const root = document.scrollingElement;
     if (root) crossedDepths(root.scrollTop, root.scrollHeight - root.clientHeight, seenDepths).forEach(depth => emit("page_scroll_depth", { depth }));
   }
   function click(event: MouseEvent) {
-    if (document.visibilityState !== "visible" || getPreference() !== "granted" || (event.type === "auxclick" && event.button !== 1)) return;
+    if (document.visibilityState !== "visible" || (event.type === "auxclick" && event.button !== 1)) return;
     const element = event.target instanceof Element ? event.target.closest<HTMLElement>("a[href], [data-analytics-action]") : null;
     if (!element || element.closest("[data-no-analytics]")) return;
     // Walk past unregistered semantic wrappers instead of dropping their clicks.
@@ -103,13 +103,12 @@ function installSections(page: TrackedPage) {
 /** Called only by resolved PageLifecycle. Language toggles and anchor/query
  * changes stay within the same visit; redirected routes never emit a view. */
 export function usePageAnalytics(id: string, redirecting: boolean) {
-  const pref = useSyncExternalStore(subscribePreference, getPreference, () => "unset");
   useEffect(() => {
-    if (!tracker || pref !== "granted" || redirecting) return;
+    if (!tracker || redirecting) return;
     if (!isTrackedPage(id)) { tracker.leaveUnknownPage(); return; }
     activePage = id;
     tracker.pageView(id, currentLanguage());
     const dispose = id === "privacy" ? undefined : installSections(id);
     return () => { dispose?.(); if (activePage === id) activePage = undefined; };
-  }, [id, pref, redirecting]);
+  }, [id, redirecting]);
 }
