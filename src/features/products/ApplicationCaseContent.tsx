@@ -15,10 +15,10 @@ function CasePhoto({
   return <img className={className} src={`${mediaPath}/${file}`} width={width} height={height} loading="lazy" decoding="async" alt={copy(alt)} />;
 }
 
-function Steps({ steps, order = false }: { steps: readonly CaseStep[]; order?: boolean }) {
+function Steps({ steps, order = false, section }: { steps: readonly CaseStep[]; order?: boolean; section: string }) {
   const copy = useProductCopy();
   return (
-    <ol className={order ? "order-flow" : "execution-steps"}>
+    <ol data-analytics-section={section} className={order ? "order-flow" : "execution-steps"}>
       {steps.map(([icon, title, description]) => (
         <li key={icon}>
           <EditorialIcon name={icon} />
@@ -58,7 +58,7 @@ function CaseHeading({ item, titleId }: { item: ApplicationCase; titleId: string
             alt={["Valve assemblies and seals on an assembly bench.", "Cụm van và gioăng trên bàn lắp ráp."]} />
         </div>
       ) : title}
-      <dl className="case-brief" aria-label={copy(["Request, configuration, and output", "Yêu cầu, cách cấu hình và đầu ra"])}>
+      <dl data-analytics-section={item.id + "-brief"} className="case-brief" aria-label={copy(["Request, configuration, and output", "Yêu cầu, cách cấu hình và đầu ra"])}>
         {briefLabels.map((label, index) => (
           <div key={label[0]}><dt>{copy(label)}</dt><dd>{copy(item.brief[index])}</dd></div>
         ))}
@@ -71,8 +71,8 @@ function Order() {
   const copy = useProductCopy();
   return (
     <>
-      <Steps steps={orderSteps} order />
-      <dl className="order-quantities">
+      <Steps steps={orderSteps} order section="order-example-workflow" />
+      <dl className="order-quantities" data-analytics-section="order-example-result">
         <div><dt>{copy(["Seals required", "Gioăng cần dùng"])}</dt><dd>400</dd></div>
         <div><dt>{copy(["Seals in stock", "Gioăng có sẵn"])}</dt><dd>300</dd></div>
         <div><dt>{copy(["Seals to purchase", "Gioăng cần mua thêm"])}</dt><dd>100 <span className="chapter-badge status-badge">{copy(["Pending approval", "Chờ phê duyệt"])}</span></dd></div>
@@ -86,8 +86,8 @@ function Research() {
   const copy = useProductCopy();
   return (
     <>
-      <Steps steps={researchSteps} />
-      <div className="output output-body research-output">
+      <Steps steps={researchSteps} section="research-workflow" />
+      <div className="output output-body research-output" data-analytics-section="research-result">
         <h4><EditorialIcon name="report" />{copy(["Project research results", "Kết quả tìm dự án"])}</h4>
         <p className="research-result"><strong>6</strong> {copy(["suggested projects", "dự án được đề xuất"])}</p>
         <p className="research-verification">
@@ -103,8 +103,8 @@ function Warehouse() {
   const copy = useProductCopy();
   return (
     <>
-      <Steps steps={warehouseSteps} />
-      <figure className="output">
+      <Steps steps={warehouseSteps} section="warehouse-example-workflow" />
+      <figure className="output" data-analytics-section="warehouse-example-result">
         <CasePhoto file="deck-warehouse.webp" className="output-photo" height={546}
           alt={["An employee scanning an item code in a warehouse.", "Nhân viên quét mã hàng trong kho."]} />
         <div className="output-body">
@@ -140,14 +140,14 @@ function Profile() {
   return (
     <>
       <div className="profile-composition">
-        <figure className="profile-capture">
-          <a href={`${mediaPath}/deck-studio.webp`} aria-label={copy(["View the full Workflow Studio screenshot", "Xem toàn bộ ảnh giao diện Workflow Studio"])}>
+        <figure className="profile-capture" data-analytics-section="company-profile-workflow">
+          <a data-analytics-action="view-screenshot" href={`${mediaPath}/deck-studio.webp`} aria-label={copy(["View the full Workflow Studio screenshot", "Xem toàn bộ ảnh giao diện Workflow Studio"])}>
             <CasePhoto file="deck-studio.webp" width={1600} height={1000}
               alt={["Company profiling in Workflow Studio, with connected steps from reading and researching data to saving the result.", "Quy trình lập hồ sơ doanh nghiệp trong Workflow Studio, với các bước nối từ đọc dữ liệu đến tra cứu và lưu kết quả."]} />
           </a>
           <figcaption>{copy(["Workflow Studio / Representative configuration", "Workflow Studio / Cấu hình đại diện"])}</figcaption>
         </figure>
-        <div className="profile-output">
+        <div className="profile-output" data-analytics-section="company-profile-result">
           <ul className="profile-metrics" role="list">
             {profileMetrics.map(([name, value, label]) => <li key={name}><EditorialIcon name={name} className="case-evidence-icon" /><strong>{copy(value)}</strong><span>{copy(label)}</span></li>)}
           </ul>
@@ -189,7 +189,7 @@ function ReportOutput({ type }: { type: keyof typeof reportOutputs }) {
   const report = reportOutputs[type];
 
   return (
-    <figure className="output output-report">
+    <figure className="output output-report" data-analytics-section={type === "pilot" ? "your-use-case-result" : "finance-example-result"}>
       {type === "pilot" ? (
         <img className="output-photo" src="/images/home/v5/deck-pilot.webp" width={1640} height={report.height} loading="lazy" decoding="async" alt={copy(report.alt)} />
       ) : (
@@ -209,7 +209,7 @@ function Finance() {
   const copy = useProductCopy();
   return (
     <>
-      <Steps steps={financeSteps} />
+      <Steps steps={financeSteps} section="finance-example-workflow" />
       <ReportOutput type="finance" />
       <p className="example-note">{copy(["Finance reviews flagged balances before taking action.", "Tài chính rà soát các khoản được đánh dấu trước khi xử lý."])}</p>
     </>
@@ -226,10 +226,10 @@ function Screening() {
   const copy = useProductCopy();
   return (
     <>
-      <dl className="screening-metrics">
+      <dl className="screening-metrics" data-analytics-section="buyer-screening-result">
         {screeningMetrics.map(([value, icon, label]) => <div key={icon}><dt>{copy(label)}</dt><dd>{value}<EditorialIcon name={icon} className="case-evidence-icon" /></dd></div>)}
       </dl>
-      <p className="screening-warning">
+      <p className="screening-warning" data-analytics-section="buyer-screening-warning">
         <span aria-hidden="true">⚠</span>
         {copy(["Two profiles had eligibility warnings. A specialist should review them before outreach.", "Hai hồ sơ có cảnh báo về điều kiện. Cần chuyên viên rà soát trước khi liên hệ."])}
       </p>
@@ -239,7 +239,7 @@ function Screening() {
 }
 
 function YourCase() {
-  return <><Steps steps={pilotSteps} /><ReportOutput type="pilot" /></>;
+  return <><Steps steps={pilotSteps} section="your-use-case-workflow" /><ReportOutput type="pilot" /></>;
 }
 
 const contentById = {

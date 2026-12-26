@@ -28,7 +28,7 @@ function DiagramCard({
 export function ProductDiagram() {
   const copy = useProductCopy();
   return (
-    <figure className="product-hero-architecture" aria-labelledby="hero-architecture-title" aria-describedby="hero-architecture-flow">
+    <figure data-analytics-section="execution-flow" className="product-hero-architecture" aria-labelledby="hero-architecture-title" aria-describedby="hero-architecture-flow">
       <figcaption>
         <strong id="hero-architecture-title">{copy(["Execution flow", "Luồng xử lý"])}</strong>
         <Link to="/products#architecture">{copy(["See how it integrates", "Xem cách tích hợp"])}</Link>

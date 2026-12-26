@@ -73,7 +73,7 @@ export default function Services() {
         description={t("Primitive AI builds agents, tools and AI products with your team, shaped around your workflows and existing systems.")}
         className="services-hero"
         visual={
-          <figure className="services-project-brief">
+          <figure className="services-project-brief" data-analytics-section="service-project-brief">
             <img src="/images/services/workshop.webp" width={1536} height={1024} decoding="async" fetchPriority="high" alt={t("Two colleagues review a diagram of their workflow.")} />
             <figcaption>
               <strong>{t("The first working session")}</strong>
@@ -102,13 +102,13 @@ export default function Services() {
             <p>{t("Choose based on the workflow you want to improve and how closely it needs to integrate with existing systems.")}</p>
           </div>
           <div className="services-path-grid">
-            <article className="services-path-card">
+            <article className="services-path-card" data-analytics-section="path-platform">
               <EditorialIcon name="customize" />
               <h3>{t("Configure Core Agentic")}</h3>
               <p>{t("Start from an organizational workflow and configure the platform's knowledge, agents, tools and review steps around it.")}</p>
               <TextLink to="/products#roles">{t("See how Core Agentic is configured")}</TextLink>
             </article>
-            <article className="services-path-card services-path-featured">
+            <article className="services-path-card services-path-featured" data-analytics-section="path-custom">
               <EditorialIcon name="workflows" />
               <h3>{t("Develop custom AI")}</h3>
               <p>{t("Build a product, adapt a model or develop a deeper integration. Custom projects can run independently or use Core Agentic.")}</p>
@@ -127,7 +127,7 @@ export default function Services() {
           </div>
           <div className="services-capability-grid">
             {capabilities.map(({ icon, title, description, outcome }) => (
-              <article className="services-capability-card" key={title}>
+              <article className="services-capability-card" key={title} data-analytics-section={"capability-" + icon}>
                 <EditorialIcon name={icon} />
                 <h3>{t(title)}</h3>
                 <p>{t(description)}</p>
@@ -150,7 +150,7 @@ export default function Services() {
           </div>
           <ol className="services-process-list" role="list">
             {process.map(({ icon, title, description }) => (
-              <li key={title}>
+              <li key={title} data-analytics-section={"process-" + icon}>
                 <EditorialIcon name={icon} />
                 <div><h3>{t(title)}</h3><p>{t(description)}</p></div>
               </li>

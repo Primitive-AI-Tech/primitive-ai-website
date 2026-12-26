@@ -50,7 +50,7 @@ export function ScrollCue() {
   return (
     <button
       type="button"
-      className="story-scroll-cue"
+      className="story-scroll-cue" data-analytics-action="section:home:problem"
       onClick={() =>
         document.getElementById("problem")?.scrollIntoView({
           block: "start",

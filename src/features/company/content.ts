@@ -1,4 +1,5 @@
 type Milestone = {
+  id: string;
   title: string;
   text: string;
   year?: string;
@@ -14,10 +15,12 @@ type Milestone = {
 export const journey: Milestone[] = [
   {
     year: "2023",
+    id: "founded",
     title: "Primitive AI is founded",
     text: "Primitive AI is founded to turn practical AI experience into useful solutions for organizations.",
   },
   {
+    id: "visionhub",
     title: "VisionHub",
     text: "Early computer-vision work applies AI to real settings where people need better visibility into operations.",
     image: {
@@ -29,22 +32,27 @@ export const journey: Milestone[] = [
     },
   },
   {
+    id: "supporthub",
     title: "SupportHub",
     text: "Customer-facing language models raise a central question: how can teams get useful, consistent responses they can trust?",
   },
   {
+    id: "knowledgehub",
     title: "KnowledgeHub",
     text: "Work with knowledge and memory explores how an AI system can use relevant organizational information as part of a task.",
   },
   {
+    id: "custom-ai",
     title: "Custom AI development",
     text: "Custom AI work connects models and software to the specific workflows, information and constraints of each project.",
   },
   {
+    id: "specialist-products",
     title: "LegalHub, FamilyHub and EduAssess",
     text: "Distinct product experiences extend the team's work across documents, family knowledge and English assessment.",
   },
   {
+    id: "core-agentic",
     title: "Core Agentic",
     text: "The platform brings knowledge, agents, tools and review together so organizations can shape AI around their work.",
     image: {

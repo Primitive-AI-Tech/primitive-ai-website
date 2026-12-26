@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { usePageAnalytics } from "@/features/analytics/usePageAnalytics";
 import StoryProgress from "@/components/layout/StoryProgress";
 import { usePageExperience } from "@/hooks/usePageExperience";
 import { movedHomeLocation, movedProductLocation, type PageMetadata } from "./routes";
@@ -15,6 +16,8 @@ export default function PageLifecycle({
   const location = useLocation();
   const navigate = useNavigate();
   usePageExperience(page.path, page.scroll === "story");
+  const analyticsRedirect = page.id === "home" ? movedHomeLocation(location.hash, location.search) : page.id === "products" ? movedProductLocation(location.hash, location.search) : undefined;
+  usePageAnalytics(page.id, Boolean(analyticsRedirect));
   const previous = useRef<{ pathname: string; key: string }>();
   useEffect(() => {
     const resolveMovedFragment = page.id === "home" ? movedHomeLocation

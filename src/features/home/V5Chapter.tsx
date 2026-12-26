@@ -44,12 +44,12 @@ export function HomeChapter({
 
 type Step = { icon: EditorialIconName; title: string; description: string };
 
-export function ExecutionSteps({ steps }: { steps: readonly Step[] }) {
+export function ExecutionSteps({ steps, analyticsPrefix }: { steps: readonly Step[]; analyticsPrefix?: string }) {
   const t = useCopy();
   return (
     <ol className="execution-steps" role="list">
       {steps.map(({ icon, title, description }) => (
-        <li key={icon}>
+        <li key={icon} data-analytics-section={analyticsPrefix ? analyticsPrefix + "-" + icon : undefined}>
           <EditorialIcon name={icon} />
           <div>
             <h3>{t(title)}</h3>

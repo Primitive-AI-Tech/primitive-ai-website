@@ -19,7 +19,7 @@ export default function Company() {
         title={<EmphasizedCopy message="about.hero.headline" fallback="More potential. <em>More productive organizations.</em>" />}
         description={t("We build practical AI around the work organizations need to get done.")}
         visual={
-          <figure className="about-founder">
+          <figure className="about-founder" data-analytics-section="founder">
             <img
               src="/founders/doannt-body.png"
               width={1365}
@@ -50,15 +50,15 @@ export default function Company() {
             <h2 id="journey-title">{t("Our journey")}</h2>
             <p>{t("Experience building systems for FDI and Vietnamese organizations brought operational inefficiency into focus.")}</p>
           </header>
-          <figure className="about-conviction">
+          <figure className="about-conviction" data-analytics-section="founding-conviction">
             <blockquote>
               “{t("How can AI help our organizations become productive enough to catch up?")}”
             </blockquote>
             <figcaption>{t("Our founding conviction")}</figcaption>
           </figure>
           <ol className="about-timeline" role="list">
-            {journey.map(({ title, text, year, image }) => (
-              <li key={title}>
+            {journey.map(({ id, title, text, year, image }) => (
+              <li key={id} data-analytics-section={"milestone-" + id}>
                 <div className="about-timeline-copy">
                   {year && <time dateTime={year}>{year}</time>}
                   <h3>{t(title)}</h3>
@@ -91,7 +91,7 @@ export default function Company() {
           </header>
           <div className="about-values">
             {companyValues.map(({ icon, title, text }) => (
-              <article key={title}>
+              <article key={title} data-analytics-section={"principle-" + icon}>
                 <EditorialIcon name={icon} />
                 <h3>{t(title)}</h3>
                 <p>{t(text)}</p>

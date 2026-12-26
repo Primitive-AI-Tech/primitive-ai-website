@@ -1,3 +1,4 @@
+import { trackAction } from "@/features/analytics/usePageAnalytics";
 import { EmphasizedCopy } from "@/components/marketing/EmphasizedCopy";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type TouchEvent } from "react";
@@ -40,8 +41,8 @@ export function ProductApplications() {
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [documentVisible, setDocumentVisible] = useState(() => !document.hidden);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [documentVisible, setDocumentVisible] = useState(() => typeof document === "undefined" || !document.hidden);
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const selectedHash = useRef<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -104,6 +105,7 @@ export function ProductApplications() {
     focusTab = false,
     motion: "next" | "previous" = index < selected ? "previous" : "next",
   ) {
+    trackAction("section_click", { section: "applications", action: "section:products:" + cases[index].id });
     const nextHash = `#${cases[index].id}`;
     setPlaying(false);
     setDirection(motion);
@@ -196,7 +198,7 @@ export function ProductApplications() {
             <div className="example-nav" role="tablist" aria-label={copy(["Choose a Core Agentic application", "Chọn ứng dụng Core Agentic"])} onKeyDown={onTabKeys}>
               {cases.map((item, index) => (
                 <Link key={item.id} id={`case-tab-${item.id}`} ref={(node) => { tabs.current[index] = node; }}
-                  to={{ pathname: "/products", search, hash: `#${item.id}` }} role="tab"
+                  to={{ pathname: "/products", search, hash: `#${item.id}` }} role="tab" data-no-analytics
                   aria-selected={index === selected} aria-controls={item.id} tabIndex={index === selected ? 0 : -1}
                   onClick={(event) => {
                     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;

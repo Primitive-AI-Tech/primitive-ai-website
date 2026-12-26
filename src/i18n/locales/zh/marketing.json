@@ -1072,7 +1072,7 @@
   "Website Policy": "网站政策",
   "policy.back": "返回首页",
   "policy.contents": "本页目录",
-  "policy.updated": "最后更新于 2026 年 11 月 27 日",
+  "policy.updated": "最后更新于 2026 年 12 月 16 日",
   "policy.intro": "本政策说明如何使用 Primitive AI 网站，以及您访问网站或联系我们时我们如何处理个人信息。",
   "policy.website-use.title": "网站使用",
   "policy.website-use.permittedUse": "您可以出于合法目的浏览本网站并分享链接。请勿干扰网站运行、尝试未经授权的访问，或提交您无权分享的材料。",
@@ -1092,5 +1092,14 @@
   "policy.contact.title": "个人信息权利与联系方式",
   "policy.contact.choices": "根据适用法律，您可能有权访问、更正、删除个人信息或限制其使用，也可能有权撤回作为处理依据的同意。",
   "policy.contact.getInTouch": "如需提出隐私请求、咨询本政策或反映版权问题，请通过电子邮件联系 Primitive AI。",
-  "policy.contact.updates": "我们可能在本页面发布修订版以更新本政策。"
+  "policy.contact.updates": "我们可能在本页面发布修订版以更新本政策。",
+  "analytics.settings": "分析偏好设置",
+  "analytics.title": "帮助我们改进网站",
+  "analytics.description": "经您同意后，Google Analytics 会衡量页面访问、浏览的区块和互动。我们不会发送您的咨询内容。您可以随时更改选择。",
+  "analytics.decline": "拒绝",
+  "analytics.allow": "允许分析",
+  "policy.analytics.title": "可选的网站分析",
+  "policy.analytics.measurement": "如果您允许分析，Google Analytics 会使用 Cookie 和技术信息衡量访问、区块浏览时间、滚动及互动。我们的自定义事件不包含咨询表单内容、邮箱地址、电话号码或任意网址查询参数值。标签配置已关闭广告存储和广告个性化。",
+  "policy.analytics.choices": "您可以随时在页脚的分析偏好设置中拒绝或撤回同意。拒绝不会影响您使用网站。Google 根据其隐私信息处理分析数据。",
+  "analytics.googlePrivacy": "Google 隐私权政策"
 }

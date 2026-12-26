@@ -32,7 +32,7 @@ export default function Updates() {
         description={t("Product news, community events and how AI is applied to real work.")}
         visual={
           <a
-            className="updates-feature"
+            className="updates-feature" data-analytics-section="featured-update"
             href="#latest-update"
           >
             <img
@@ -72,7 +72,7 @@ export default function Updates() {
             <h2 id="latest-update-title">{t("A day of building AI apps in Hanoi.")}</h2>
           </header>
           <div className="updates-news-grid">
-            <article className="updates-news-card" aria-labelledby="hackathon-title">
+            <article className="updates-news-card" data-analytics-section="hackathon-recap" aria-labelledby="hackathon-title">
               <p className="updates-meta">
                 <span>{t("Community")}</span>
                 <time dateTime={eventDate}>
@@ -86,7 +86,7 @@ export default function Updates() {
                 {t("See event details")} <ArrowUpRight size={19} aria-hidden="true" />
               </a>
             </article>
-            <aside className="updates-channel" aria-labelledby="updates-channel-title">
+            <aside className="updates-channel" data-analytics-section="linkedin-updates" aria-labelledby="updates-channel-title">
               <EditorialIcon name="chat" />
               <h3 id="updates-channel-title">{t("Follow Primitive AI")}</h3>
               <p>{t("Get product news and team updates on LinkedIn.")}</p>

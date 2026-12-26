@@ -23,7 +23,7 @@ export default function V5Opening() {
         lead={t("When information lives in several places, even a simple request takes time to research, re-enter, and report.")}
       >
         <div className="friction-grid">
-          <article className="metric-card">
+          <article className="metric-card" data-analytics-section="problem-search">
             <h3>
               <EditorialIcon name="search" />
               {t("Finding information")}
@@ -35,7 +35,7 @@ export default function V5Opening() {
             <p>{t("Time spent finding information needed for work, according to a survey of knowledge workers.")}</p>
             <a href="https://assets.asana.biz/m/7247625de89a76e6/original/State-of-Work-Innovation-2024_Global.pdf#page=5">{t("Asana, 2024 · more than 13,000 respondents ↗")}</a>
           </article>
-          <article className="metric-card amber-card">
+          <article className="metric-card amber-card" data-analytics-section="problem-reentry">
             <h3>
               <EditorialIcon name="copy" />
               {t("Re-entering data")}
@@ -44,7 +44,7 @@ export default function V5Opening() {
             <p>{t("Share of fields entered incorrectly using single data entry in a study of medical data.")}</p>
             <a href="https://pubmed.ncbi.nlm.nih.gov/14500053/">{t("Kawado et al., 2003 · 104,720 fields ↗")}</a>
           </article>
-          <article className="metric-card">
+          <article className="metric-card" data-analytics-section="problem-reporting">
             <h3>
               <EditorialIcon name="report" />
               {t("Preparing reports")}
@@ -54,7 +54,7 @@ export default function V5Opening() {
             <a href="https://fpa-trends.com/article/closing-ai-readiness-gap-2026">{t("FP&A Trends, 2026 · 475 responses ↗")}</a>
           </article>
         </div>
-        <div className="baseline">
+        <div className="baseline" data-analytics-section="problem-baseline">
           <div>
             <p className="chapter-badge">{t("Hypothetical example")}</p>
             <p>{t("500 records/month × 4 minutes of work/record")}</p>
@@ -74,7 +74,7 @@ export default function V5Opening() {
         title={t("One workflow is split across multiple applications")}
         lead={t("Even after teams find the data, work can stall at the handoff. When sales, operations, the warehouse, and accounting use separate applications, people have to reconcile statuses and notify the next team.")}
       >
-        <figure className="system-map" aria-labelledby="system-map-title">
+        <figure className="system-map" data-analytics-section="handoff-order-example" aria-labelledby="system-map-title">
           <figcaption>
             <p className="chapter-badge">{t("Illustrative example")}</p>
             <h3 id="system-map-title">{t("The same order at the same point in time")}</h3>
@@ -121,7 +121,7 @@ export default function V5Opening() {
               <p className="system-status">{t("Invoice not issued")}</p>
             </li>
           </ul>
-          <div className="system-relays">
+          <div className="system-relays" data-analytics-section="handoff-manual-relays">
             <h4>{t("Manual handoffs")}</h4>
             <ul>
               <li>
@@ -147,7 +147,7 @@ export default function V5Opening() {
               </li>
             </ul>
           </div>
-          <p className="system-gap">
+          <p className="system-gap" data-analytics-section="handoff-invoice">
             <strong>{t("Invoice pending")}</strong>
             <span>{t("The warehouse recorded the dispatch. Accounting waits for warehouse confirmation before issuing the invoice.")}</span>
           </p>
@@ -163,8 +163,8 @@ export default function V5Opening() {
         lead={t("The team sets the objective. AI agents look up authorized data, carry out steps across existing tools, and hand results back to the team for review.")}
       >
         <div className="work-grid">
-          <ExecutionSteps steps={executionSteps} />
-          <figure className="deck-capture">
+          <ExecutionSteps steps={executionSteps} analyticsPrefix="execution" />
+          <figure className="deck-capture" data-analytics-section="execution-demo">
             <img
               src="/images/home/v5/deck-trace.webp"
               width={1384}
@@ -186,7 +186,7 @@ export default function V5Opening() {
         lead={t("When AI takes on routine lookups, comparisons, and data entry, teams have more time for exceptions. Measure productivity and cost on the same workflow to see the improvement.")}
       >
         <div className="value-pair">
-          <article>
+          <article data-analytics-section="value-productivity">
             <p className="value-category">
               <EditorialIcon name="productivity" />
               {t("Productivity")}
@@ -200,7 +200,7 @@ export default function V5Opening() {
               </div>
             </dl>
           </article>
-          <article>
+          <article data-analytics-section="value-cost">
             <p className="value-category">
               <EditorialIcon name="cost" />
               {t("Operating cost")}

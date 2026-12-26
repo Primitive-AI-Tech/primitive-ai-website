@@ -10,7 +10,7 @@ test("marketing resources share the existing language state and preserve sentenc
   const server = await createServer({
     cacheDir,
     configFile: false,
-    server: { middlewareMode: true, hmr: false, watch: null },
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   });
   try {
     const { default: i18n } = await server.ssrLoadModule("/src/i18n/index.ts");

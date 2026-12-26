@@ -1,3 +1,4 @@
+import { trackAction } from "@/features/analytics/usePageAnalytics";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
@@ -32,6 +33,7 @@ export function ContactInquiryForm({ search }: { search: string }) {
   const [submissionError, setSubmissionError] = useState("");
   const [draft, setDraft] = useState("");
   const form = useRef<HTMLFormElement>(null);
+  const inquiryStarted = useRef(false);
   const request = useRef<AbortController>();
   useEffect(() => () => request.current?.abort(), []);
   const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim();
@@ -47,12 +49,17 @@ export function ContactInquiryForm({ search }: { search: string }) {
         ? "Working session"
         : "");
   const update = (key: keyof Inquiry, next: string) => {
+    // Only the first edit is measured, never the field identity or its value.
+    if (!inquiryStarted.current) {
+      inquiryStarted.current = trackAction("contact_form_start", { section: "inquiry-form", action: "start-inquiry" });
+    }
     setValue((old) => ({ ...old, [key]: next }));
     if (errors[key]) setErrors((old) => ({ ...old, [key]: undefined }));
     if (state === "draft") setState("idle");
   };
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    trackAction("contact_submit_attempt", { section: "inquiry-form", action: "submit-inquiry" });
     const nextErrors = validateInquiry(value);
     setErrors(nextErrors);
     setSubmissionError("");
@@ -69,6 +76,7 @@ export function ContactInquiryForm({ search }: { search: string }) {
       const link = inquiryMailto(value, requestedIntent);
       setDraft(link);
       setState("draft");
+      trackAction("contact_email_draft", { section: "inquiry-form", action: "prepare-draft" });
       window.location.href = link;
       return;
     }
@@ -99,6 +107,7 @@ export function ContactInquiryForm({ search }: { search: string }) {
       if (!response.ok || (receipt.accepted !== true && receipt.ok !== true))
         throw new Error("Submission not accepted");
       setState("received");
+      trackAction("generate_lead", { section: "inquiry-form", action: "inquiry-received" });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       setState("idle");
@@ -128,16 +137,17 @@ export function ContactInquiryForm({ search }: { search: string }) {
     },
   ] as const;
   return (
-    <div className="contact-form-card">
+    <div className="contact-form-card" data-analytics-section="inquiry-form">
       {state === "received" ? (
-        <div className="inquiry-success" role="status">
+        <div className="inquiry-success" role="status" data-analytics-section="inquiry-success">
           <CircleCheck aria-hidden="true" />
           <h2 id="inquiry-title">{t("Inquiry received")}</h2>
           <p>{t("Your details have been sent to our team.")}</p>
           <button
             type="button"
-            className="site-button"
+            className="site-button" data-analytics-action="new-inquiry"
             onClick={() => {
+              inquiryStarted.current = false;
               setValue(initial);
               setState("idle");
             }}
@@ -237,11 +247,11 @@ export function ContactInquiryForm({ search }: { search: string }) {
               className="contact-context"
               open={Boolean(scenario || requestedArea || initial.service) || undefined}
             >
-              <summary>
+              <summary data-analytics-action="toggle-context">
                 {t("Add context (optional)")}
                 <ChevronDown aria-hidden="true" />
               </summary>
-              <div>
+              <div data-analytics-section="inquiry-context">
                 <label htmlFor="inquiry-systems">
                   {t("Current systems")}
                 </label>
@@ -284,7 +294,7 @@ export function ContactInquiryForm({ search }: { search: string }) {
               <Link to="/privacy#personal-data">{t("Privacy policy")}</Link>.
             </p>
             {submissionError && (
-              <p className="submission-error" role="alert">
+              <p className="submission-error" role="alert" data-analytics-section="inquiry-error">
                 {t(submissionError)}
               </p>
             )}
@@ -310,7 +320,7 @@ export function ContactInquiryForm({ search }: { search: string }) {
               )}
             </div>
             {state === "draft" && (
-              <div className="draft-confirmation" role="status">
+              <div className="draft-confirmation" role="status" data-analytics-section="inquiry-draft">
                 <CircleCheck aria-hidden="true" />
                 <div>
                   <strong>{t("Your email draft is ready.")}</strong>
@@ -319,7 +329,7 @@ export function ContactInquiryForm({ search }: { search: string }) {
                       "Send it from your email app to complete your inquiry.",
                     )}
                   </p>
-                  <a href={draft}>{t("Open the email draft again")}</a>
+                  <a href={draft} data-analytics-action="reopen-draft">{t("Open the email draft again")}</a>
                 </div>
               </div>
             )}

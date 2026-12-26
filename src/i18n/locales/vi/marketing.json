@@ -909,7 +909,7 @@
   "Website Policy": "Chính sách website",
   "policy.back": "Về trang chủ",
   "policy.contents": "Nội dung trang này",
-  "policy.updated": "Cập nhật ngày 27 tháng 11 năm 2026",
+  "policy.updated": "Cập nhật ngày 16 tháng 12 năm 2026",
   "policy.intro": "Chính sách này giải thích cách sử dụng website Primitive AI và cách chúng tôi xử lý thông tin cá nhân khi bạn truy cập hoặc liên hệ.",
   "policy.website-use.title": "Sử dụng website",
   "policy.website-use.permittedUse": "Bạn có thể xem và chia sẻ liên kết đến website này vì mục đích hợp pháp. Vui lòng không cản trở hoạt động của website, tìm cách truy cập trái phép hoặc gửi nội dung mà bạn không có quyền chia sẻ.",
@@ -938,5 +938,14 @@
   "e.g. AI workflow automation": "Ví dụ: tự động hóa quy trình bằng AI",
   "profiles in the index": "hồ sơ trong chỉ mục",
   "buyers scored": "bên mua được chấm điểm",
-  "saved ranking results": "kết quả xếp hạng đã lưu"
+  "saved ranking results": "kết quả xếp hạng đã lưu",
+  "analytics.settings": "Tùy chọn phân tích",
+  "analytics.title": "Giúp chúng tôi cải thiện website",
+  "analytics.description": "Nếu bạn đồng ý, Google Analytics đo lường lượt truy cập, các phần đã xem và tương tác. Chúng tôi không gửi nội dung yêu cầu tư vấn. Bạn có thể đổi lựa chọn bất cứ lúc nào.",
+  "analytics.decline": "Từ chối",
+  "analytics.allow": "Cho phép phân tích",
+  "policy.analytics.title": "Phân tích website tùy chọn",
+  "policy.analytics.measurement": "Nếu bạn cho phép phân tích, Google Analytics sử dụng cookie và thông tin kỹ thuật để đo lượt truy cập, thời gian xem từng phần, cuộn trang và tương tác. Sự kiện tùy chỉnh không chứa nội dung biểu mẫu liên hệ, email, số điện thoại hoặc tham số URL tùy ý. Cấu hình thẻ tắt lưu trữ quảng cáo và cá nhân hóa quảng cáo.",
+  "policy.analytics.choices": "Bạn có thể từ chối hoặc rút lại sự đồng ý bất cứ lúc nào trong mục Tùy chọn phân tích ở chân trang. Việc từ chối không ảnh hưởng đến khả năng sử dụng website. Google xử lý dữ liệu phân tích theo thông tin quyền riêng tư của họ.",
+  "analytics.googlePrivacy": "Chính sách quyền riêng tư của Google"
 }

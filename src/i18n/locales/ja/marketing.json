@@ -1072,7 +1072,7 @@
   "Website Policy": "ウェブサイトポリシー",
   "policy.back": "ホームに戻る",
   "policy.contents": "このページの内容",
-  "policy.updated": "最終更新日 2026年11月27日",
+  "policy.updated": "最終更新日 2026年12月16日",
   "policy.intro": "本ポリシーでは、Primitive AIのウェブサイトの利用と、閲覧時やお問い合わせ時の個人情報の取り扱いについて説明します。",
   "policy.website-use.title": "ウェブサイトの利用",
   "policy.website-use.permittedUse": "法令に沿った目的で本サイトを閲覧し、リンクを共有できます。サイトの運営を妨げたり、不正アクセスを試みたり、共有する権限のない資料を送信したりしないでください。",
@@ -1092,5 +1092,14 @@
   "policy.contact.title": "個人情報に関する権利とお問い合わせ",
   "policy.contact.choices": "適用される法令により、ご自身の個人情報へのアクセス、訂正、削除、利用制限を求める権利や、同意に基づく取り扱いについて同意を撤回する権利が認められる場合があります。",
   "policy.contact.getInTouch": "個人情報に関する請求、本ポリシーへのご質問、著作権に関するご連絡は、Primitive AIにメールでお送りください。",
-  "policy.contact.updates": "本ポリシーを改定する場合は、このページに改定版を掲載します。"
+  "policy.contact.updates": "本ポリシーを改定する場合は、このページに改定版を掲載します。",
+  "analytics.settings": "分析の設定",
+  "analytics.title": "ウェブサイトの改善にご協力ください",
+  "analytics.description": "同意いただいた場合、Google Analytics はページの閲覧、閲覧したセクション、操作を測定します。お問い合わせの内容は送信しません。設定はいつでも変更できます。",
+  "analytics.decline": "拒否する",
+  "analytics.allow": "分析を許可する",
+  "policy.analytics.title": "任意のウェブサイト分析",
+  "policy.analytics.measurement": "分析を許可すると、Google Analytics は Cookie と技術情報を使用して、訪問、セクションの閲覧時間、スクロール、操作を測定します。独自イベントにお問い合わせ内容、メールアドレス、電話番号、任意の URL クエリ値は含めません。広告の保存とパーソナライズはタグの設定で無効になっています。",
+  "policy.analytics.choices": "フッターの分析の設定からいつでも拒否または同意の撤回ができます。拒否してもサイトは利用できます。Google はプライバシー情報に従って分析データを処理します。",
+  "analytics.googlePrivacy": "Google プライバシーポリシー"
 }

@@ -32,7 +32,7 @@ function ArchitectureItems({ items }: { items: ArchitectureItem[] }) {
   return (
     <dl className="home-architecture-items">
       {items.map(({ icon, title, description }) => (
-        <div key={title} className="home-architecture-item">
+        <div key={title} className="home-architecture-item" data-analytics-section={"architecture-" + icon}>
           <dt>
             <EditorialIcon name={icon} />
             {t(title)}
@@ -49,7 +49,7 @@ export default function HomeArchitecture() {
 
   return (
     <figure className="home-architecture" aria-label={t("Core Agentic integration architecture")}>
-      <section className="home-architecture-node home-architecture-channels" aria-labelledby="v5-channels-title">
+      <section className="home-architecture-node home-architecture-channels" data-analytics-section="architecture-channels" aria-labelledby="v5-channels-title">
         <header className="home-architecture-heading">
           <EditorialIcon name="channels" />
           <h3 id="v5-channels-title">{t("Work channels")}</h3>
@@ -60,7 +60,7 @@ export default function HomeArchitecture() {
       <div className="home-architecture-connection home-architecture-requests" aria-hidden="true" />
 
       <div className="home-architecture-center">
-        <section className="home-architecture-node home-architecture-core" aria-labelledby="v5-core-title">
+        <section className="home-architecture-node home-architecture-core" data-analytics-section="architecture-core" aria-labelledby="v5-core-title">
           <header className="home-architecture-heading">
             <EditorialIcon name="core" />
             <div>
@@ -75,7 +75,7 @@ export default function HomeArchitecture() {
             <ArrowDown aria-hidden="true" />
           </a>
         </section>
-        <div className="home-architecture-model">
+        <div className="home-architecture-model" data-analytics-section="architecture-models">
           <EditorialIcon name="models" />
           <div>
             <strong>{t("AI models")}</strong>
@@ -86,7 +86,7 @@ export default function HomeArchitecture() {
 
       <div className="home-architecture-connection home-architecture-access" aria-hidden="true" />
 
-      <section className="home-architecture-node home-architecture-records" aria-labelledby="v5-records-title">
+      <section className="home-architecture-node home-architecture-records" data-analytics-section="architecture-records" aria-labelledby="v5-records-title">
         <header className="home-architecture-heading">
           <EditorialIcon name="systems" />
           <div>

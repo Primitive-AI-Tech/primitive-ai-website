@@ -32,6 +32,10 @@ npm run preview
 
 The header contains Home, Products, Services, About and Updates. Home sections are not separate top-level destinations. Older paths such as `/core-agentic`, `/business-value`, `/use-cases`, `/how-we-work`, `/trust`, `/company`, `/updates`, `/success` and `/solutions` resolve to their current destinations. Retired VisionHub, FamilyHub and EduAssess detail URLs lead to Products. Chatbot, KnowledgeHub and LegalHub URLs continue into the Products applications. Unknown URLs keep the not-found view.
 
+## Analytics and deployment
+
+See [GA4 setup and reporting](docs/analytics.md) and [production deployment](docs/deployment.md).
+
 ## Contact delivery
 
 The recipient is **doannt@primitive-ai.com**. Without `VITE_CONTACT_ENDPOINT`, a valid form opens a populated email draft and the visitor sends it from their own email app. The website does not claim it received the inquiry. The optional endpoint contract is documented in [website implementation notes](docs/website-implementation.md).

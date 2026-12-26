@@ -1072,7 +1072,7 @@
   "Website Policy": "웹사이트 정책",
   "policy.back": "홈으로 돌아가기",
   "policy.contents": "이 페이지의 내용",
-  "policy.updated": "최종 업데이트 2026년 11월 27일",
+  "policy.updated": "최종 업데이트 2026년 12월 16일",
   "policy.intro": "이 정책은 Primitive AI 웹사이트의 이용 방법과 방문 또는 문의 시 개인정보를 처리하는 방식을 안내합니다.",
   "policy.website-use.title": "웹사이트 이용",
   "policy.website-use.permittedUse": "합법적인 목적으로 웹사이트를 열람하고 링크를 공유할 수 있습니다. 사이트 운영을 방해하거나 무단 접근을 시도하거나 공유 권한이 없는 자료를 제출하지 마세요.",
@@ -1092,5 +1092,14 @@
   "policy.contact.title": "개인정보에 관한 권리 및 문의",
   "policy.contact.choices": "적용 법령에 따라 개인정보의 열람, 정정, 삭제 또는 이용 제한을 요청하거나, 동의에 근거한 처리에 대한 동의를 철회할 권리가 있을 수 있습니다.",
   "policy.contact.getInTouch": "개인정보 관련 요청, 이 정책에 대한 질문 또는 저작권에 관한 의견은 이메일로 Primitive AI에 보내 주세요.",
-  "policy.contact.updates": "이 정책을 개정하는 경우 이 페이지에 개정본을 게시할 수 있습니다."
+  "policy.contact.updates": "이 정책을 개정하는 경우 이 페이지에 개정본을 게시할 수 있습니다.",
+  "analytics.settings": "분석 환경설정",
+  "analytics.title": "웹사이트 개선에 도움을 주세요",
+  "analytics.description": "동의하시면 Google Analytics가 페이지 방문, 열람한 섹션 및 상호작용을 측정합니다. 문의 내용은 전송하지 않습니다. 언제든지 설정을 변경할 수 있습니다.",
+  "analytics.decline": "거부",
+  "analytics.allow": "분석 허용",
+  "policy.analytics.title": "선택적 웹사이트 분석",
+  "policy.analytics.measurement": "분석을 허용하면 Google Analytics는 쿠키와 기술 정보를 이용해 방문, 섹션 열람 시간, 스크롤 및 상호작용을 측정합니다. 맞춤 이벤트에는 문의 내용, 이메일 주소, 전화번호 또는 임의의 URL 쿼리 값이 포함되지 않습니다. 광고 저장과 맞춤 광고는 태그 설정에서 비활성화됩니다.",
+  "policy.analytics.choices": "하단의 분석 환경설정에서 언제든지 거부하거나 동의를 철회할 수 있습니다. 거부해도 웹사이트를 이용할 수 있습니다. Google은 개인정보 보호 정보에 따라 분석 데이터를 처리합니다.",
+  "analytics.googlePrivacy": "Google 개인정보처리방침"
 }

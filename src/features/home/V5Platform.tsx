@@ -29,21 +29,21 @@ export default function V5Platform() {
         lead={t("When agents connect to systems, your team decides which data AI can read, what actions require approval, and how to review the log.")}
       >
         <ul className="v5-controls-list">
-          <li>
+          <li data-analytics-section="control-access">
             <EditorialIcon name="access" />
             <div>
               <h3>{t("Limit access")}</h3>
               <p>{t("Set permissions for each source and action. Start with read-only access where appropriate.")}</p>
             </div>
           </li>
-          <li>
+          <li data-analytics-section="control-approval">
             <EditorialIcon name="approval" />
             <div>
               <h3>{t("Approve specific actions")}</h3>
               <p>{t("When approval is required, AI pauses so the person responsible can review the proposed change before deciding.")}</p>
             </div>
           </li>
-          <li>
+          <li data-analytics-section="control-log">
             <EditorialIcon name="activity" />
             <div>
               <h3>{t("Review the log")}</h3>
@@ -51,7 +51,7 @@ export default function V5Platform() {
             </div>
           </li>
         </ul>
-        <figure className="v5-approval" aria-labelledby="v5-approval-title">
+        <figure className="v5-approval" data-analytics-section="control-demo" aria-labelledby="v5-approval-title">
           <div className="v5-approval-copy">
             <p className="v5-approval-ref">PR-DEMO-1042</p>
             <h3 id="v5-approval-title">{t("Request to purchase 100 seals")}</h3>

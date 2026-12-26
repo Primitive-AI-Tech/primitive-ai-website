@@ -1,3 +1,4 @@
+import { trackAction } from "@/features/analytics/usePageAnalytics";
 import { useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -35,6 +36,7 @@ export default function Navigation() {
       (l) => l.code === (i18n.resolvedLanguage || i18n.language).split("-")[0],
     ) || languages[0];
   const changeLanguage = (code: string) => {
+    if (code !== current.code) trackAction("section_click", { section: "navigation", action: "language:" + code });
     void loadCopy(code).then(() => i18n.changeLanguage(code));
   };
   return (
@@ -76,7 +78,7 @@ export default function Navigation() {
             <Dropdown.Trigger asChild>
               <button
                 type="button"
-                className="language-trigger"
+                className="language-trigger" data-analytics-action="open-language-menu"
                 aria-label={`${current.code.toUpperCase()} ${t("Change language")}`}
               >
                 <Globe2 size={19} aria-hidden="true" />
@@ -113,7 +115,7 @@ export default function Navigation() {
           <Dialog.Trigger asChild>
             <button
               type="button"
-              className="mobile-menu-trigger"
+              className="mobile-menu-trigger" data-analytics-action="open-navigation"
               aria-label={t("Open navigation")}
             >
               <Menu aria-hidden="true" />
@@ -142,7 +144,7 @@ export default function Navigation() {
                   />
                 </Link>
                 <Dialog.Close
-                  className="mobile-menu-close"
+                  className="mobile-menu-close" data-analytics-action="close-navigation"
                   aria-label={t("Close navigation")}
                 >
                   <X aria-hidden="true" />
@@ -164,7 +166,7 @@ export default function Navigation() {
                 <div className="mobile-nav-section">
                   <span>{t("Language")}</span>
                   <button
-                    className="mobile-language-trigger"
+                    className="mobile-language-trigger" data-analytics-action="open-language-menu"
                     type="button"
                     aria-expanded={languagesOpen}
                     onClick={() => setLanguagesOpen((value) => !value)}

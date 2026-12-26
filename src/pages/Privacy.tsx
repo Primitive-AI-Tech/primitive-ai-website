@@ -29,6 +29,14 @@ const sections = [
     ],
   },
   {
+    id: "analytics",
+    title: "Optional website analytics",
+    paragraphs: [
+      ["measurement", "If you allow analytics, Google Analytics uses cookies and technical information to measure visits, section viewing time, scrolling and interactions. Our custom events do not include your contact form contents, email address, phone number or arbitrary URL query values. Advertising storage and personalization are disabled in our tag configuration."],
+      ["choices", "You may decline analytics or withdraw your permission at any time using Analytics preferences in the footer. Declining does not prevent you from using the website. Google processes analytics data as described in its privacy information."],
+    ],
+  },
+  {
     id: "handling",
     title: "Use, sharing, and retention",
     paragraphs: [
@@ -59,7 +67,7 @@ export default function Privacy() {
   return (
     <PolicyLayout
       title={t("Website Policy")}
-      updated={t("policy.updated", "Last updated November 27, 2026")}
+      updated={t("policy.updated", "Last updated December 16, 2026")}
       introduction={t("policy.intro", "This policy explains how to use the Primitive AI website and how we handle personal information when you visit or contact us.")}
       contents={sections.map(({ id, title }) => ({ id, title: t(`policy.${id}.title`, title) }))}
     >
@@ -67,6 +75,7 @@ export default function Privacy() {
         <section className="policy-clause" id={id} key={id} aria-labelledby={`policy-${id}-title`}>
           <h2 id={`policy-${id}-title`}>{t(`policy.${id}.title`, title)}</h2>
           {paragraphs.map(([topic, paragraph]) => <p key={topic}>{t(`policy.${id}.${topic}`, paragraph)}</p>)}
+          {id === "analytics" && <p><a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{t("analytics.googlePrivacy", "Google Privacy Policy")}</a></p>}
           {id === "contact" && <p><a href={`mailto:${contactEmail}`}>{contactEmail}</a></p>}
         </section>
       ))}

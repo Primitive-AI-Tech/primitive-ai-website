@@ -125,7 +125,7 @@ function LogoGroup({
   className?: string;
 }) {
   return (
-    <section className="customer-group" aria-labelledby={id}>
+    <section data-analytics-section={id === "customer-list-title" ? "customers" : "technology-partners"} className="customer-group" aria-labelledby={id}>
       <h3 id={id}>{title}</h3>
       <ul className={`v5-logos ${className}`} aria-labelledby={id} role="list">
         {logos.map(({ name, file, dark }) => (
@@ -157,14 +157,14 @@ export function V5Roles() {
     >
       <ul className="role-grid" role="list">
         {roles.map(({ icon, title, description, className }) => (
-          <li key={icon} className={className}>
+          <li key={icon} className={className} data-analytics-section={"role-" + icon}>
             <EditorialIcon name={icon} />
             <h3>{t(title)}</h3>
             <p>{t(description)}</p>
           </li>
         ))}
       </ul>
-      <div className="chapter-followup role-configuration">
+      <div className="chapter-followup role-configuration" data-analytics-section="role-configuration">
         <p>{t("Set the channels, information sources, tools, and approval rules for each role.")}</p>
         <Link className="v5-text-link" to="/products#product-applications">
           {t("Explore application examples")}
@@ -188,7 +188,7 @@ export function V5Outcomes() {
         title={t("Test one workflow before expanding")}
         lead={t("We work with your team to choose a recurring task, agree on the expected result and which actions require approval, and compare with how you work today.")}
       >
-        <ExecutionSteps steps={deliverySteps} />
+        <ExecutionSteps steps={deliverySteps} analyticsPrefix="delivery" />
       </HomeChapter>
       <HomeChapter
         id="customer-experience"
@@ -220,7 +220,7 @@ export function V5Outcomes() {
       >
         <ol className="pricing-grid" role="list">
           {pricingStages.map(({ icon, title, cadence, description }) => (
-            <li key={icon} className="metric-card">
+            <li key={icon} className="metric-card" data-analytics-section={icon}>
               <div className="pricing-card-heading">
                 <EditorialIcon name={icon} />
                 <div>
@@ -232,7 +232,7 @@ export function V5Outcomes() {
             </li>
           ))}
         </ol>
-        <div className="chapter-followup pricing-conversation">
+        <div className="chapter-followup pricing-conversation" data-analytics-section="pricing-quote">
           <div>
             <h3>{t("Review the quote before you decide")}</h3>
             <p>{t("See any usage limits, with optional work or support priced separately.")}</p>

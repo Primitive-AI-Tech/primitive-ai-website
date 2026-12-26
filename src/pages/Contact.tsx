@@ -40,11 +40,11 @@ export default function Contact() {
         title={<EmphasizedCopy message="contact.hero.headline" fallback="Tell us about <em>your next project.</em>" />}
         description={t("Share a workflow, a project idea, or a pricing question. We’ll help you choose a starting point.")}
         visual={
-          <div className="contact-next-card">
+          <div className="contact-next-card" data-analytics-section="contact-next-steps">
             <h2>{t("What happens next")}</h2>
             <ol className="contact-next-steps" role="list">
               {nextSteps.map(({ icon, title, description }) => (
-                <li key={title}>
+                <li key={title} data-analytics-section={"contact-step-" + icon}>
                   <EditorialIcon name={icon} />
                   <div>
                     <h3>{t(title)}</h3>
@@ -64,7 +64,7 @@ export default function Contact() {
       <section id="inquiry" className="v5-page-section contact-inquiry-section" aria-labelledby="inquiry-title">
         <div className="v5-page-wrap contact-inquiry-layout">
           <ContactInquiryForm key={search} search={search} />
-          <aside className="contact-direct" aria-labelledby="contact-direct-title">
+          <aside className="contact-direct" data-analytics-section="contact-direct" aria-labelledby="contact-direct-title">
             <h3 id="contact-direct-title">{t("Reach our team")}</h3>
             <a className="contact-direct-email" href={`mailto:${contactEmail}`}>
               <Mail size={19} aria-hidden="true" />
@@ -72,7 +72,7 @@ export default function Contact() {
             </a>
             <div className="contact-locations">
               {companyLocations.map((location) => (
-                <address key={location.label}>
+                <address key={location.id} data-analytics-section={"contact-office-" + location.id}>
                   <strong>{t(location.label)}</strong>
                   <a href={`tel:${location.phoneHref}`}>{location.phone}</a>
                   <span>{location.address}</span>

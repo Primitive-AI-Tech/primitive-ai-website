@@ -30,10 +30,10 @@ const existingSystems = [
 ] satisfies DiagramItem[];
 
 const independentProducts = [
-  { title: "VisionHub", description: ["Computer vision for industrial operations.", "Thị giác máy tính cho hoạt động công nghiệp."], image: "visionhub-concept.jpg", alt: ["Concept image of a precision inspection camera on a manufacturing line.", "Camera kiểm tra trên dây chuyền công nghiệp."] },
-  { title: "FamilyHub", description: ["Preserve and explore family knowledge.", "Lưu giữ và khám phá tri thức gia đình."], image: "familyhub-concept.jpg", alt: ["Concept image of a family album, photographs, and handwritten notes.", "Album gia đình bên cạnh ảnh và ghi chép viết tay."] },
-  { title: "EduAssess AI", description: ["AI-assisted language assessment.", "Đánh giá năng lực ngôn ngữ với sự hỗ trợ của AI."], image: "eduassess-concept.jpg", alt: ["Concept image of an adult practicing spoken English with a laptop and worksheet.", "Người học luyện nói với máy tính và phiếu bài tập."] },
-] satisfies { title: string; description: ProductText; image: string; alt: ProductText }[];
+  { id: "visionhub", title: "VisionHub", description: ["Computer vision for industrial operations.", "Thị giác máy tính cho hoạt động công nghiệp."], image: "visionhub-concept.jpg", alt: ["Concept image of a precision inspection camera on a manufacturing line.", "Camera kiểm tra trên dây chuyền công nghiệp."] },
+  { id: "familyhub", title: "FamilyHub", description: ["Preserve and explore family knowledge.", "Lưu giữ và khám phá tri thức gia đình."], image: "familyhub-concept.jpg", alt: ["Concept image of a family album, photographs, and handwritten notes.", "Album gia đình bên cạnh ảnh và ghi chép viết tay."] },
+  { id: "eduassess", title: "EduAssess AI", description: ["AI-assisted language assessment.", "Đánh giá năng lực ngôn ngữ với sự hỗ trợ của AI."], image: "eduassess-concept.jpg", alt: ["Concept image of an adult practicing spoken English with a laptop and worksheet.", "Người học luyện nói với máy tính và phiếu bài tập."] },
+] satisfies { id: string; title: string; description: ProductText; image: string; alt: ProductText }[];
 
 function ProductHeading({
   id, eyebrow, title, lead,
@@ -54,7 +54,7 @@ function Integration() {
 
   function renderItems(items: DiagramItem[]) {
     return items.map(([icon, label, description]) => (
-      <div key={label[0]}>
+      <div key={label[0]} data-analytics-section={"architecture-" + icon}>
         <dt><EditorialIcon name={icon} />{copy(label)}</dt>
         <dd>{copy(description)}</dd>
       </div>
@@ -72,11 +72,11 @@ function Integration() {
         />
         <figure className="v5-flow" aria-label={copy(["Core Agentic integration architecture", "Kiến trúc tích hợp Core Agentic"])}>
           <div className="v5-flow-grid">
-            <section className="v5-systems v5-inputs" aria-labelledby="product-channels-title">
+            <section className="v5-systems v5-inputs" data-analytics-section="architecture-channels" aria-labelledby="product-channels-title">
               <h3 id="product-channels-title"><EditorialIcon name="channels" />{copy(["Work channels", "Kênh làm việc"])}</h3>
               <dl>{renderItems(workChannels)}</dl>
             </section>
-            <section className="v5-core">
+            <section className="v5-core" data-analytics-section="architecture-core">
               <h3 id="product-core-title"><EditorialIcon name="core" />Core Agentic</h3>
               <p>{copy(["The Worker executes tasks in the deployment environment dedicated to each customer.", "Worker thực hiện công việc trong môi trường triển khai riêng cho từng khách hàng."])}</p>
               <dl className="v5-engines">
@@ -87,11 +87,11 @@ function Integration() {
               </dl>
               <p className="v5-connectors"><EditorialIcon name="policy" />{copy(["The executor governs actions", "Bộ thực thi kiểm soát thao tác"])}</p>
             </section>
-            <section className="v5-systems v5-records" aria-labelledby="product-records-title">
+            <section className="v5-systems v5-records" data-analytics-section="architecture-records" aria-labelledby="product-records-title">
               <h3 id="product-records-title"><EditorialIcon name="systems" />{copy(["Existing systems", "Hệ thống hiện có"])}</h3>
               <dl>{renderItems(existingSystems)}</dl>
             </section>
-            <div className="v5-model">
+            <div className="v5-model" data-analytics-section="architecture-models">
               <strong><EditorialIcon name="models" />{copy(["AI model", "Mô hình AI"])}</strong>
               <span>{copy(["Selected in the deployment configuration.", "Được chọn theo cấu hình triển khai."])}</span>
             </div>
@@ -143,7 +143,7 @@ export default function Products() {
           </div>
           <ul className="configuration-decisions" role="list">
             {configuration.map(({ icon, title, description }) => (
-              <li key={icon}>
+              <li key={icon} data-analytics-section={"config-" + icon}>
                 <EditorialIcon name={icon} />
                 <div><h3>{copy(title)}</h3><p>{copy(description)}</p></div>
               </li>
@@ -162,14 +162,14 @@ export default function Products() {
             lead={copy(["Primitive AI’s independent products serve specific needs in manufacturing, families, and education.", "Các sản phẩm độc lập của Primitive AI phục vụ những nhu cầu cụ thể trong sản xuất, gia đình và giáo dục."])}
           />
           <ul className="product-specialist-grid" role="list">
-            {independentProducts.map(({ title, description, image, alt }) => (
-              <li key={title}>
+            {independentProducts.map(({ id, title, description, image, alt }) => (
+              <li key={id} data-analytics-section={id}>
                 <img src={`/images/products/${image}`} width={1536} height={1024} loading="lazy" decoding="async" alt={copy(alt)} />
                 <div><h3>{title}</h3><p>{copy(description)}</p></div>
               </li>
             ))}
           </ul>
-          <div className="chapter-followup product-services-link">
+          <div className="chapter-followup product-services-link" data-analytics-section="specialist-custom-services">
             <p>{copy(["Primitive AI offers custom AI development when you need deeper integration or a tailored solution.", "Với nhu cầu cần tích hợp sâu hoặc xây dựng giải pháp riêng, Primitive AI cung cấp dịch vụ phát triển AI theo yêu cầu."])}</p>
             <Link className="v5-text-link" to="/services#capabilities">{copy(["Explore custom AI services", "Xem dịch vụ phát triển AI"])}</Link>
           </div>
