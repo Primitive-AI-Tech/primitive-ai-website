@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Linkedin, Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { companyWebsite } from '@/config/company';
 
 const Footer = () => {
   const { t } = useTranslation('common');
@@ -105,7 +106,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center gap-2">
                 <ExternalLink className="w-4 h-4 shrink-0" />
-                <a href="https://www.prai.tech" className="hover:text-white transition-colors">www.prai.tech</a>
+                <a href={companyWebsite} className="hover:text-white transition-colors">{new URL(companyWebsite).hostname}</a>
               </div>
             </div>
           </div>

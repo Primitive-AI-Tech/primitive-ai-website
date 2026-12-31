@@ -1,4 +1,5 @@
 export const contactEmail = "doannt@primitive-ai.com";
+export const companyWebsite = "https://primitive-ai.com";
 
 export const companyLocations = [
   {
