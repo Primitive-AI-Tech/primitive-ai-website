@@ -1,44 +1,38 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { discover, previewCommand } = require("../scripts/discover-production.cjs");
+const fs = require("node:fs");
+const path = require("node:path");
+const { discover } = require("../scripts/discover-production.cjs");
 
-const pm = (name, cwd, pid, overrides = {}) => ({ name, pid, pm2_env: {
-  pm_cwd: cwd, pm_exec_path: "/usr/bin/npm", status: "online", args: ["run", "preview"], ...overrides,
-}});
-const deps = (overrides = {}) => ({
-  publicHash: () => "production",
-  packageJson: () => ({ scripts: { preview: "vite preview" } }),
-  rootHash: (cwd) => cwd.includes("primitive-ai") ? "production" : "other",
-  processPorts: (pid) => pid === 42 ? [4300] : [3200],
-  originHash: (port) => port === 4300 ? "production" : "other",
-  log: () => {},
-  ...overrides,
+const dir = "/var/www/primitive-ai.com";
+const entry = () => Buffer.from("current entry");
+const env = {
+  realpath: file => file,
+  snippet: fs.readFileSync(path.join(__dirname, "../hosting/primitive-ai-static.conf"), "utf8"),
+  vhost: "include /etc/nginx/snippets/primitive-ai-static.conf;",
+  read: entry, public: entry, origin: entry,
+};
+
+test("static preflight checks the document root and both HTTPS responses", () => {
+  assert.equal(discover(dir, env).directory, dir);
+  assert.match(discover(undefined, env).hash, /^[0-9a-f]{64}$/);
 });
-test("discovers a renamed service on its observed port; ignores unrelated application", () => {
-  const result = discover([pm("website-live", "/srv/primitive-ai", 42), pm("prai", "/srv/personal", 43)], {}, deps());
-  assert.deepEqual(result, { name: "website-live", cwd: "/srv/primitive-ai", port: 4300, hash: "production" });
+test("rejects a different deployment directory", () => {
+  assert.throws(() => discover("/srv/other-site", env), /directory/);
 });
-test("accepts string argument form and explicit preview port when listener metadata is unavailable", () => {
-  const rows = [pm("site", "/srv/primitive-ai", 42, { args: "run preview" })];
-  const d = deps({ processPorts: () => [], packageJson: () => ({ scripts: { preview: "vite preview --port 4300" } }) });
-  assert.equal(discover(rows, {}, d).port, 4300);
+test("rejects symlinks to other roots and entry files", () => {
+  for (const file of [dir + "/dist", dir + "/dist/index.html"])
+    assert.throws(() => discover(dir, { ...env, realpath: p => p === file ? "/other" : p }), /redirected/);
 });
-test("fails closed if public entry matches but local HTTP origin is different", () => {
-  assert.throws(() => discover([pm("site", "/srv/primitive-ai", 42)], {}, deps({ originHash: () => "wrong" })), /No online/);
+test("rejects an active preview proxy or unrelated site configuration", () => {
+  for (const changes of [{ vhost: "" }, { vhost: env.vhost + "\nproxy_pass http://localhost;" }, { snippet: "root /srv/other;" }])
+    assert.throws(() => discover(dir, { ...env, ...changes }), /Nginx site/);
 });
-test("fails closed for a development or arbitrary process", () => {
-  assert.equal(previewCommand(pm("site", "/srv/primitive-ai", 42, { args: "run dev" }), { scripts: { dev: "vite" } }), null);
-  assert.equal(previewCommand(pm("site", "/srv/primitive-ai", 42, { args: ["run", "preview", "--", "--outDir", "other"] }), { scripts: { preview: "vite preview" } }), null);
-  assert.throws(() => discover([pm("site", "/srv/primitive-ai", 42, { args: "run dev" })], {}, deps()), /No online/);
+test("rejects an empty entry file", () => {
+  assert.throws(() => discover(dir, { ...env, read: () => Buffer.alloc(0) }), /Empty/);
 });
-test("fails closed if two candidates match; an explicit name assertion resolves ambiguity", () => {
-  const rows = [pm("site-a", "/srv/primitive-ai-a", 42), pm("site-b", "/srv/primitive-ai-b", 42)];
-  assert.throws(() => discover(rows, {}, deps()), /Multiple live candidates/);
-  assert.equal(discover(rows, { name: "site-b" }, deps()).name, "site-b");
-});
-test("does not allow a configured port to contradict observed listener ownership", () => {
-  assert.throws(() => discover([pm("site", "/srv/primitive-ai", 42)], { port: 4173 }, deps()), /No online/);
-});
-test("rejects invalid working directories and offline processes", () => {
-  assert.throws(() => discover([pm("site", "/srv/primitive-ai/../other", 42), pm("second", "/srv/primitive-ai", 42, { status: "stopped" })], {}, deps()), /No online/);
-});
+for (const target of ["origin", "public"]) {
+  test("rejects a different entry at the " + target + " endpoint", () => {
+    assert.throws(() => discover(dir, { ...env, [target]: () => Buffer.from("different") }), /must match/);
+  });
+}

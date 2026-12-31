@@ -1,18 +1,48 @@
 # Primitive AI production deployment
 
-Production is https://primitive-ai.com/. The read-only preflight discovers the running Vite preview process and its listening port, then verifies that the server’s built entry matches both the local origin and the public HTTPS site. The December 26, 2026 preflight confirmed that match. Keep SSH settings in the ignored `.env.deploy.local` file.
+[Primitive AI](https://primitive-ai.com/) serves the compiled Vite build directly through Nginx. Only the files under `/var/www/primitive-ai.com/dist` are public. The website has no dependency on a running Node or PM2 process. Development and local preview bind to loopback.
 
-Run locally from this repository:
+## Verify and publish
+
+Use Node.js 22.18+ or 24+ with npm 11. Configure the SSH target and key path in the ignored `.env.deploy.local` using `.env.deploy.example`. Run these commands in the project root.
 
 ```sh
+npm ci
+npm audit
 bash scripts/deploy-production.sh --check
 bash scripts/deploy-production.sh --publish
 ```
 
-The first command makes no production file changes: it discovers an online Vite preview process using its actual command, working directory, process-tree listening ports (or explicit/configured preview port if process socket metadata is unavailable), and static dist root. It verifies that both the local origin and public HTTPS body match the entry hash, rejects ambiguous candidates, and displays the detected process, directory and port. If any assertion fails, stop and inspect the actual runtime / reverse proxy. To configure a different approved identity, copy `.env.deploy.example` to the ignored `.env.deploy.local` and fill its fields without sharing private credentials. Optionally assert the expected directory in PRAI_APP_DIR, process in PRAI_PM2_NAME, or port in PRAI_APP_PORT. These assertions never bypass content checks. If no candidate matches, the script prints sanitized PM2 names, states, directories and rejection reasons, not PM2 environment variables.
+The read-only check verifies the static site configuration, document root and index file. It requires identical content on disk, at the local Nginx HTTPS origin with the correct hostname, and at the public URL. An unexpected root, a symlink, an active proxy or mismatched content stops publication.
 
-Publishing reruns tests/typecheck/lint/build, removes Finder metadata from the generated artifact, scans and hashes the public files, uploads only that artifact plus a release manifest, then verifies staged files. It checks the initial live digest again under a release lock, backs up dist, syncs compatible assets before atomically replacing index.html, and leaves the running PM2/Nginx configuration alone. Changed fixed-name non-media assets fail preflight instead of being overwritten; changed fixed-name media may appear in already-open sessions. Older hashed bundles remain available. All on-disk hashes, seven public route entries and public JS/CSS hashes are verified; failed verification restores the backup. Releases and rollback backups are stored outside the public document root in the application directory's .website-releases folder.
+Publication runs the site and deployment tests, type checks, lint and the production build. It validates file types and paths, checks for credentials and records the SHA-256 digest of each file. The server verifies the uploaded build and checks the current release again while holding the deployment lock.
 
-A successful run prints the release ID and backup location. Afterward complete the actual GA4 receipt checks in [analytics.md](analytics.md). The actual frontend rendering and GA4 receipt are separate from artifact checks. Do not implicitly change DNS, TLS, PM2 boot config or other applications.
+The release directory under `/var/www/primitive-ai.com/.website-releases` contains a manifest, source commit, verification logs and a `backup-dist` snapshot. This snapshot uses hard links to conserve disk space. Keep it immutable. The deployment replaces files by rename, retains older hashed assets and publishes the new entry page last. It checks seven routes, all live file hashes and public JavaScript and CSS. Failed verification restores the previous build. After success, the server removes the redundant upload archive and staging copy.
 
-The December 16, 2026 analytics re-audit passed its local checks; read-only SSH target discovery still failed with `Operation not permitted` before any production changes. Deployment was not executed by the restricted execution environment. On December 17, 2026, the owner reported successful deployment, and the public HTTPS browser loaded the matching local build entry asset `/assets/index-BK430K-t.js` on the live website. All seven canonical routes rendered and GA4 Realtime received the custom events and readable section/duration parameters; see [analytics.md](analytics.md). Remote byte hashes, process identity and rollback location were not independently rechecked from this environment.
+Check analytics separately using [the GA4 verification guide](analytics.md). No routine release requires a PM2 command or Nginx reload.
+
+## Nginx configuration
+
+The HTTPS virtual host in `/etc/nginx/sites-enabled/primitive-ai.com` includes `/etc/nginx/snippets/primitive-ai-static.conf`. The source is [hosting/primitive-ai-static.conf](../hosting/primitive-ai-static.conf). The old domain uses the same static files. Certificate issuance, renewal and DNS remain separate.
+
+The page entry must revalidate. Hashed assets may be cached for a year. Direct application routes fall back to the entry page. Missing static assets return HTTP 404. If changing this configuration, back up the active files, validate with `nginx -t`, reload gracefully and verify both HTTPS hostnames and direct route loads.
+
+## Restore a previous website release
+
+Use the backup associated with the release being rolled back. Confirm the current release before restoring. Run the following on the server as the deploy user with `RELEASE` set to the verified release ID. Preserve old assets for people who still have the previous page open.
+
+```bash
+set -euo pipefail
+base=/var/www/primitive-ai.com
+[[ "$RELEASE" =~ ^[A-Za-z0-9_-]+$ ]]
+exec 9>"$base/.website-releases/.deploy.lock"
+flock -n 9
+backup="$base/.website-releases/$RELEASE/backup-dist"
+test -s "$backup/index.html"
+rsync -ac --exclude=index.html "$backup/" "$base/dist/"
+install -m 644 "$backup/index.html" "$base/dist/.index-rollback.next"
+mv -f "$base/dist/.index-rollback.next" "$base/dist/index.html"
+curl -fsS --compressed https://primitive-ai.com/ | cmp - "$backup/index.html"
+```
+
+Run the read-only deployment check again and verify the restored routes in a browser.

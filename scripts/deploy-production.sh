@@ -14,28 +14,17 @@ server="${PRAI_DEPLOY_SERVER:?Configure PRAI_DEPLOY_SERVER}"
 key="${PRAI_SSH_KEY:?Configure PRAI_SSH_KEY}"
 [[ -r "$key" ]] || { echo "Configured SSH identity is not readable." >&2; exit 2; }
 ssh_opts=(-i "$key" -o BatchMode=yes -o ConnectTimeout=10)
-# Verify an actual online Vite preview process by matching its built entry
-# with BOTH the listening origin and public HTTPS domain. Names may differ
-# from the repository's PM2 example. Overrides are assertions, never bypasses.
-pm2_name="${PRAI_PM2_NAME:-auto}"
-app_dir="${PRAI_APP_DIR:-auto}"
-app_port="${PRAI_APP_PORT:-auto}"
-[[ "$pm2_name" =~ ^[a-zA-Z0-9._-]+$ ]] || { echo "Invalid PM2 name assertion" >&2; exit 2; }
-[[ "$app_dir" == auto || "$app_dir" =~ ^/[a-zA-Z0-9._/-]+$ ]] || { echo "Invalid app directory assertion" >&2; exit 2; }
-[[ "$app_port" == auto || "$app_port" =~ ^[0-9]{1,5}$ ]] || { echo "Invalid app port assertion" >&2; exit 2; }
-if ! preflight=$(ssh "${ssh_opts[@]}" "$server" node --input-type=commonjs - "$pm2_name" "$app_dir" "$app_port" < scripts/discover-production.cjs); then
-  echo "Preflight failed; no production files changed. Share the sanitized process diagnostics above." >&2
+# The origin and public HTTPS entry must both match the static Nginx root.
+app_dir="${PRAI_APP_DIR:-/var/www/primitive-ai.com}"
+[[ "$app_dir" == /var/www/primitive-ai.com ]] || { echo "Unexpected static site directory" >&2; exit 2; }
+if ! preflight=$(ssh "${ssh_opts[@]}" "$server" node --input-type=commonjs - "$app_dir" < scripts/discover-production.cjs); then
+  echo "Static preflight failed, no production files changed." >&2
   exit 1
 fi
 cwd=$(printf '%s\n' "$preflight" | sed -n '1p')
 previous_hash=$(printf '%s\n' "$preflight" | sed -n '2p')
-detected_name=$(printf '%s\n' "$preflight" | sed -n '3p')
-detected_port=$(printf '%s\n' "$preflight" | sed -n '4p')
-[[ "$previous_hash" =~ ^[a-f0-9]{64}$ ]] || { echo "Invalid preflight hash" >&2; exit 1; }
-[[ "$cwd" =~ ^/[a-zA-Z0-9._/-]+$ && "$cwd" != / && "$cwd" != *"/../"* ]] || { echo "Invalid detected working directory" >&2; exit 1; }
-[[ "$detected_name" =~ ^[a-zA-Z0-9._-]+$ && "$detected_port" =~ ^[0-9]{1,5}$ ]] || { echo "Invalid process discovery result" >&2; exit 1; }
-echo "Verified PM2 process: $detected_name (port $detected_port)"
-echo "Detected application directory: $cwd"
+[[ "$previous_hash" =~ ^[a-f0-9]{64}$ && "$cwd" == "$app_dir" ]] || { echo "Invalid static preflight result" >&2; exit 1; }
+echo "Verified Nginx document root and public entry on primitive-ai.com."
 [[ "$mode" == --publish ]] || exit 0
 
 npm run test:site
@@ -76,25 +65,28 @@ COPYFILE_DISABLE=1 tar -C dist -czf "$stage/site.tar.gz" .
 } > "$stage/release.txt"
 ssh "${ssh_opts[@]}" "$server" "umask 077; mkdir -p '$base'; mkdir '$remote'"
 scp "${ssh_opts[@]}" "$stage/site.tar.gz" "$stage/public-manifest.sha256" "$stage/release.txt" "$server:$remote/"
-ssh "${ssh_opts[@]}" "$server" bash -s -- "$cwd" "$base" "$remote" "$previous_hash" "$detected_port" <<'REMOTE'
+ssh "${ssh_opts[@]}" "$server" bash -s -- "$cwd" "$base" "$remote" "$previous_hash" <<'REMOTE'
 set -euo pipefail
-cwd=$1; base=$2; release=$3; expected_previous=$4; port=$5; live="$cwd/dist"
+umask 022
+cwd=$1; base=$2; release=$3; expected_previous=$4; live="$cwd/dist"
 mkdir "$release/site"
 tar -xzf "$release/site.tar.gz" -C "$release/site"
 (cd "$release/site" && sha256sum -c "$release/public-manifest.sha256" > "$release/staged-verification.txt")
 test -f "$release/site/index.html"
+chmod -R u=rwX,go=rX "$release/site"
 exec 9>"$base/.deploy.lock"
 flock -n 9
 test -f "$live/index.html"
 test ! -L "$live"
 # Reconfirm the live target under lock, ensuring a new release has not
-# been staged over a different root or a changed proxy.
+# been staged over a different root or a changed Nginx configuration.
 previous=$(sha256sum "$live/index.html" | awk '{print $1}')
 old_public=$(curl -fsS --compressed --max-time 20 https://primitive-ai.com/ | sha256sum | awk '{print $1}')
-old_origin=$(curl -fsS --compressed --max-time 20 -H 'Host: primitive-ai.com' "http://127.0.0.1:$port/" | sha256sum | awk '{print $1}')
+old_origin=$(curl -fsS --compressed --max-time 20 --resolve primitive-ai.com:443:127.0.0.1 https://primitive-ai.com/ | sha256sum | awk '{print $1}')
 [[ "$previous" == "$old_public" && "$previous" == "$expected_previous" && "$previous" == "$old_origin" ]] || { echo "Live release changed since preflight; rerun the deployment." >&2; exit 1; }
+# Hard-link unchanged files. Publication always replaces files by rename.
 mkdir "$release/backup-dist"
-cp -a "$live/." "$release/backup-dist/"
+cp -al "$live/." "$release/backup-dist/"
 # The SPA has content-hashed bundles. Public images/fonts may have fixed
 # names: copy individual files atomically, retaining old hashed assets.
 # Reject changed non-media shared URLs to avoid inconsistent code/data.
@@ -111,7 +103,7 @@ while IFS= read -r line; do
 done < "$release/public-manifest.sha256"
 rollback() {
   echo "Release verification failed; restoring the previous website." >&2
-  rsync -a --exclude=index.html "$release/backup-dist/" "$live/"
+  rsync -ac --exclude=index.html "$release/backup-dist/" "$live/"
   cp "$release/backup-dist/index.html" "$live/.index-rollback.next"
   mv -f "$live/.index-rollback.next" "$live/index.html"
   restored=$(curl -fsS --compressed --max-time 20 https://primitive-ai.com/ | sha256sum | awk '{print $1}')
@@ -119,11 +111,11 @@ rollback() {
 }
 # rsync's default temporary-file rename prevents partially written assets.
 # Never delete old hashed assets still used by visitors.
-if ! rsync -a --exclude=index.html "$release/site/" "$live/"; then rollback; exit 1; fi
+if ! rsync -ac --exclude=index.html "$release/site/" "$live/"; then rollback; exit 1; fi
 if ! (cp "$release/site/index.html" "$live/.index-release.next" && mv -f "$live/.index-release.next" "$live/index.html"); then rollback; exit 1; fi
 expected=$(sha256sum "$release/site/index.html" | awk '{print $1}')
 verify() {
-  origin=$(curl -fsS --compressed --max-time 20 -H 'Host: primitive-ai.com' "http://127.0.0.1:$port/" | sha256sum | awk '{print $1}') || return 1
+  origin=$(curl -fsS --compressed --max-time 20 --resolve primitive-ai.com:443:127.0.0.1 https://primitive-ai.com/ | sha256sum | awk '{print $1}') || return 1
   [[ "$origin" == "$expected" ]] || return 1
   for route in / /products /services /about /update /contact /privacy; do
     actual=$(curl -fsS --compressed --max-time 20 "https://primitive-ai.com$route" | sha256sum | awk '{print $1}') || return 1
@@ -142,9 +134,12 @@ verify() {
   done < "$release/public-manifest.sha256"
 }
 if ! verify; then rollback; exit 1; fi
+# Live files and the rollback snapshot are sufficient after verification.
+rm -f "$release/site.tar.gz"
+rm -r "$release/site"
 printf 'Verified entry: %s\n' "$expected" > "$release/public-verification.txt"
 date -u +%FT%TZ > "$release/deployed-at.txt"
 echo "Published and verified: https://primitive-ai.com/"
 echo "Release: $release"
-echo "PM2 process and Nginx configuration unchanged."
+echo "Static build verified. No process restart or Nginx reload needed."
 REMOTE
