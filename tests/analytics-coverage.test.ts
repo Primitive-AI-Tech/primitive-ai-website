@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server.js";
+import { StaticRouter } from "react-router-dom";
 import { createServer } from "vite";
 import { pageRoutes } from "../src/app/routes.ts";
 import { actions, createSectionAccumulator, eventParameters, linkAction, sections, type EventName, type Detail, type TrackedPage } from "../src/features/analytics/model.ts";

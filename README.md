@@ -6,8 +6,11 @@ The interface uses the original Primitive AI logo, **#044EFF** as its primary bl
 
 ## Run locally
 
+Use Node.js 22.18+ or 24+ with npm 11. Keep `package-lock.json` as the only lockfile. The development and preview servers listen on 127.0.0.1 by default.
+
 ```sh
-npm install
+npm ci
+npm audit
 npm run dev
 ```
 
